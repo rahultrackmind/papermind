@@ -1,0 +1,21 @@
+[project]
+name = "papermind"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Rahul Sharma", email = "rahul@trackmind.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.29.0",
+    "langchain>=1.7.1",
+    "langchain-ollama>=1.2.0",
+]
+
+[project.scripts]
+papermind = "papermind:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"

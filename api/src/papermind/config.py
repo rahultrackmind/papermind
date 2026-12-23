@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     ollama_num_ctx: int = Field(default=8192, ge=512, le=131072)
     llm_timeout_s: float = Field(default=120, gt=0)
     llm_max_retries: int = Field(default=2, ge=0, le=5)
+    reasoning:bool = False
 
     # infrastructure
     postgres_user: str = "papermind"

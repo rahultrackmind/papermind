@@ -20,11 +20,18 @@ class Settings(BaseSettings):
 
     # infrastructure
     postgres_user: str = "papermind"
-    postgres_password: SecretStr = SecretStr("papermind_dev")
+    postgres_password: SecretStr | None = None 
     postgres_db: str = "papermind"
     postgres_port: int = 5432
     qdrant_url: str = "http://localhost:6333"
     redis_url: str = "redis://localhost:6379/0"
+
+    # observability
+    langsmith_tracing:bool = False
+    langsmith_api_key:SecretStr | None = None
+    langsmith_agent_id:str = 'papermind-dev'
+    langsmith_agent_environment: str = 'local'
+    langsmith_endpoint: str | None = None
 
 @lru_cache
 def get_settings() -> Settings:

@@ -4,6 +4,8 @@ from pydantic import ValidationError
 from papermind.chains import build_concept_card_chain, concept_card_prompt
 from papermind.llm.gateway import local_model, structured_model
 from papermind.schemas import ConceptCard
+from papermind.observability import setup_tracing
+setup_tracing()
 
 concept = " ".join(sys.argv[1:]) or "embeddings"
 

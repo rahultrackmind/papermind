@@ -1,3 +1,4 @@
+from pydantic import BaseModel
 import httpx
 from langchain_core.runnables import Runnable
 from langchain_ollama import ChatOllama
@@ -28,13 +29,20 @@ def local_model(model: str | None = None, temperature:float = 0.0) -> ChatOllama
         client_kwargs={"timeout":s.llm_timeout_s}
     )
 
-def chat_model(temperature: float = 0.0) -> Runnable:
+def _protect(primary:Runnable, backup: Runnable) -> Runnable:
     s = get_settings()
-    primary = local_model(temperature=temperature).with_retry(
+    return primary.with_retry(
         retry_if_exception_type=is_transient,
         stop_after_attempt=s.llm_max_retries + 1,
         wait_exponential_jitter=True
-    )
-    backup = local_model(model=s.fast_model, temperature=temperature)
-    return primary.with_fallbacks([backup])
+    ).with_fallbacks([backup])
 
+def chat_model(temperature: float = 0.0) -> Runnable:
+    s = get_settings()
+    primary = local_model(temperature=temperature)
+    backup = local_model(model=s.fast_model, temperature=temperature)
+    return _protect(primary, backup)
+
+def structured_model(schema: type[BaseModel]) -> Runnable:
+    s = get_settings()
+    return _protect(local_model().with_structured_output(schema), local_model(s.fast_model).with_structured_output(schema))
